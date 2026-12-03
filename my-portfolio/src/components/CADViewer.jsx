@@ -4,11 +4,11 @@ const CADViewerContent = React.lazy(() => import('./CADViewerContent'))
 
 const CELL = {
   width: '100%', height: '100%', display: 'flex',
-  alignItems: 'center', justifyContent: 'center', background: '#020617',
+  alignItems: 'center', justifyContent: 'center', background: '#141B24',
 }
 const LABEL = {
   fontFamily: 'monospace', fontSize: 11,
-  color: '#475569', letterSpacing: '0.15em', textTransform: 'uppercase',
+  color: '#B9C2CC', letterSpacing: '0.15em', textTransform: 'uppercase',
 }
 
 class ErrorBoundary extends React.Component {
@@ -30,7 +30,7 @@ export default function CADViewer({ url, accentHex = '#3B82F6', height = '360px'
     <div style={{
       width: '100%', height,
       borderRadius: '0.75rem', overflow: 'hidden',
-      border: '1px solid #334155',
+      border: '2px solid #CFCAB9',
     }}>
       <ErrorBoundary>
         <Suspense fallback={<Fallback />}>

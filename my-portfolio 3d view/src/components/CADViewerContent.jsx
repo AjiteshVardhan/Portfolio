@@ -11,7 +11,7 @@ function ProgressOverlay() {
     <Html center>
       <span style={{
         fontFamily: 'monospace', fontSize: 11,
-        color: '#64748b', letterSpacing: '0.15em',
+        color: '#B9C2CC', letterSpacing: '0.15em',
         textTransform: 'uppercase', whiteSpace: 'nowrap',
       }}>
         {Math.round(progress)}%
@@ -27,7 +27,7 @@ function STLModel({ url, accentHex }) {
   }, [geo])
   return (
     <mesh geometry={geo} castShadow receiveShadow>
-      <meshStandardMaterial color={accentHex} metalness={0.65} roughness={0.3} />
+      <meshStandardMaterial color={accentHex} metalness={0.2} roughness={0.55} />
     </mesh>
   )
 }
@@ -63,11 +63,15 @@ export default function CADViewerContent({ url, accentHex = '#3B82F6' }) {
       gl={{ antialias: true }}
       style={{ width: '100%', height: '100%' }}
     >
-      <color attach="background" args={['#020617']} />
-      <Suspense fallback={<ProgressOverlay />}>
+      <color attach="background" args={['#141B24']} />
+      {/* Local lights only: no external HDR download, so the viewer can't fail on a blocked CDN */}
+      <ambientLight intensity={0.55} />
+      <directionalLight position={[5, 8, 6]} intensity={1.6} />
+      <directionalLight position={[-6, -3, -4]} intensity={0.5} />
+      <Suspense fallback={null}>
         <Stage
           preset="rembrandt"
-          environment="warehouse"
+          environment={null}
           intensity={0.5}
           shadows={false}
           adjustCamera
