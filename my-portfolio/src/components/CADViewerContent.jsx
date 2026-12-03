@@ -1,24 +1,9 @@
 import { Suspense, useMemo } from 'react'
 import { Canvas, useLoader } from '@react-three/fiber'
-import { OrbitControls, Stage, Html, useProgress } from '@react-three/drei'
+import { OrbitControls, Stage } from '@react-three/drei'
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js'
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js'
 import * as THREE from 'three'
-
-function ProgressOverlay() {
-  const { progress } = useProgress()
-  return (
-    <Html center>
-      <span style={{
-        fontFamily: 'monospace', fontSize: 11,
-        color: '#B9C2CC', letterSpacing: '0.15em',
-        textTransform: 'uppercase', whiteSpace: 'nowrap',
-      }}>
-        {Math.round(progress)}%
-      </span>
-    </Html>
-  )
-}
 
 function STLModel({ url, accentHex }) {
   const geo = useLoader(STLLoader, url)
@@ -58,7 +43,7 @@ export default function CADViewerContent({ url, accentHex = '#3B82F6' }) {
   return (
     <Canvas
       shadows
-      camera={{ position: [0, 0, 10], fov: 45 }}
+      camera={{ position: [6, 4.5, 8], fov: 40 }}
       dpr={[1, 2]}
       gl={{ antialias: true }}
       style={{ width: '100%', height: '100%' }}
@@ -74,12 +59,12 @@ export default function CADViewerContent({ url, accentHex = '#3B82F6' }) {
           environment={null}
           intensity={0.5}
           shadows={false}
-          adjustCamera
+          adjustCamera={1.5}
         >
           <Model url={url} accentHex={accentHex} />
         </Stage>
       </Suspense>
-      <OrbitControls makeDefault enablePan enableZoom enableRotate />
+      <OrbitControls makeDefault enablePan enableZoom enableRotate autoRotate autoRotateSpeed={0.9} />
     </Canvas>
   )
 }

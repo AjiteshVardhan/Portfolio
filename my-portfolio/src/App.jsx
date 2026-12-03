@@ -314,6 +314,10 @@ a.av-ilink:hover{color:var(--acc-dark)}
 .av-doc:hover{border-color:var(--acc);color:var(--acc-text)}
 .av-doc em{font-style:normal;font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;background:#F6DDC8;color:var(--acc-text)}
 .av-note{font-size:13px;color:var(--muted)}
+.av-mtabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.av-mtab{font:600 13px var(--text);padding:8px 14px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.av-mtab:hover{border-color:var(--ink)}
+.av-mtab.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 
 @keyframes av-up{from{transform:translateY(105%)}to{transform:none}}
 @keyframes av-pulse{0%{box-shadow:0 0 0 0 rgba(240,154,78,.6)}70%{box-shadow:0 0 0 10px rgba(240,154,78,0)}100%{box-shadow:0 0 0 0 rgba(240,154,78,0)}}
@@ -1051,7 +1055,10 @@ const PROJECTS = [
       { url: "/images/Flow straightener.png", caption: "Honeycomb flow straightener CAD" },
       { url: "/images/PCB.png", caption: "Dual-layer PCB for data acquisition and fan control" },
     ],
-    models: [{ url: "/models/Flow straightener.stl", caption: "Flow straightener" }],
+    models: [
+      { url: "/models/DoIt12.stl", caption: "Contraction section" },
+      { url: "/models/Flow straightener.stl", caption: "Flow straightener" },
+    ],
     docs: [],
     span: { start: [2026, 4], end: null },
   },
@@ -1440,6 +1447,34 @@ function Projects({ onOpen }) {
   );
 }
 
+/* One WebGL canvas at a time; tabs switch between a project's models. */
+function ModelViewer({ models }) {
+  const [i, setI] = useState(0);
+  const m = models[Math.min(i, models.length - 1)];
+  const src = m.url.startsWith("data:") ? m.url : encodeURI(m.url);
+  return (
+    <div>
+      {models.length > 1 ? (
+        <div className="av-mtabs" role="tablist" aria-label="3D models">
+          {models.map((x, k) => (
+            <button
+              key={x.url}
+              type="button"
+              role="tab"
+              aria-selected={k === i}
+              className={"av-mtab" + (k === i ? " on" : "")}
+              onClick={() => setI(k)}
+            >
+              {x.caption}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      <CADViewer key={src} url={src} accentHex={C.acc} height="380px" />
+    </div>
+  );
+}
+
 function BarChart({ chart }) {
   return (
     <div className="av-chart">
@@ -1584,10 +1619,8 @@ function ProjectModal({ p, onClose }) {
 
             {p.models && p.models.length ? (
               <div>
-                <p className="av-lab">3D model · drag to rotate</p>
-                {p.models.map((m) => (
-                  <CADViewer key={m.url} url={encodeURI(m.url)} accentHex={C.acc} height="360px" />
-                ))}
+                <p className="av-lab">3D model · drag to rotate, scroll to zoom</p>
+                <ModelViewer models={p.models} />
               </div>
             ) : null}
 
